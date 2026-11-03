@@ -1,7 +1,22 @@
 {
  "fill-specializations": [
   {
-   "value": "system-light"
+   "value": {
+    "linear-gradient": [
+     "srgb:0.34118,0.14902,0.43529,1.00000",
+     "srgb:0.14510,0.03529,0.18431,1.00000"
+    ],
+    "orientation": {
+     "start": {
+      "x": 0.5,
+      "y": 0.0
+     },
+     "stop": {
+      "x": 0.5,
+      "y": 1.0
+     }
+    }
+   }
   },
   {
    "appearance": "dark",
@@ -135,16 +150,7 @@
      "name": "hairline",
      "glass": false,
      "image-name": "hairline.svg",
-     "hidden-specializations": [
-      {
-       "appearance": "dark",
-       "value": true
-      },
-      {
-       "appearance": "tinted",
-       "value": true
-      }
-     ]
+     "hidden": true
     },
     {
      "name": "folds-mat",
@@ -479,6 +485,12 @@
     {
      "name": "glow",
      "glass": false,
+     "hidden-specializations": [
+      {
+       "appearance": "tinted",
+       "value": true
+      }
+     ],
      "image-name-specializations": [
       {
        "value": "glow-light.png"
@@ -486,12 +498,6 @@
       {
        "appearance": "dark",
        "value": "glow-dark.png"
-      }
-     ],
-     "hidden-specializations": [
-      {
-       "appearance": "tinted",
-       "value": true
       }
      ]
     }
