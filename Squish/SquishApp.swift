@@ -67,6 +67,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if runner.hasFinished { runner.reset() }
         runner.accept(urls, settings: settings)
     }
+
+    /// Squish Images… and Stop Squishing, enabled as they are in the File menu.
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        for (title, action, isEnabled) in [
+            ("Squish Images…", #selector(chooseImages), !runner.isRunning),
+            ("Stop Squishing", #selector(stopSquishing), runner.isRunning)
+        ] {
+            let item = menu.addItem(withTitle: title, action: action, keyEquivalent: "")
+            item.target = self
+            item.isEnabled = isEnabled
+        }
+        return menu
+    }
+
+    @objc private func chooseImages() {
+        NSApp.activate()
+        Task { await runner.chooseAndSquish(settings: settings) }
+    }
+
+    @objc private func stopSquishing() { runner.cancel() }
 }
 
 struct SquishCommands: Commands {
@@ -78,12 +100,7 @@ struct SquishCommands: Commands {
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
             Button("Squish Images…") {
-                Task {
-                    let urls = await Platform.chooseInputs(in: Platform.commandWindow)
-                    guard !urls.isEmpty else { return }
-                    if runner.hasFinished { runner.reset() }
-                    runner.accept(urls, settings: settings)
-                }
+                Task { await runner.chooseAndSquish(settings: settings) }
             }
             .keyboardShortcut("o")
             .disabled(runner.isRunning)

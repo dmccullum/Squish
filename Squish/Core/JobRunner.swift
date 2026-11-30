@@ -32,6 +32,15 @@ final class JobRunner {
         run(input: input, settings: settings)
     }
 
+    /// Asks for images or folders in a sheet on the command window, then squishes
+    /// them. File ▸ Squish Images… and the Dock menu both run this.
+    func chooseAndSquish(settings: SquishSettings) async {
+        let urls = await Platform.chooseInputs(in: Platform.commandWindow)
+        guard !urls.isEmpty else { return }
+        if hasFinished { reset() }
+        accept(urls, settings: settings)
+    }
+
     func cancel() {
         task?.cancel()
     }
