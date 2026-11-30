@@ -65,9 +65,9 @@ final class JobRunner {
         let planner = OutputPlanner(input: input, config: config)
         revealRoot = planner.revealRoot
 
-        let jobs: [Job] = sources.map { source in
+        let jobs: [BatchProcessor.Job] = sources.map { source in
             let format = ImageCompressor.resolveFormat(request: request)
-            return Job(source: source, format: format, destination: planner.destination(for: source, format: format))
+            return BatchProcessor.Job(source: source, format: format, destination: planner.destination(for: source, format: format))
         }
 
         emptyDrop = false
@@ -85,7 +85,7 @@ final class JobRunner {
         updateDockTile()
 
         task = Task.detached(priority: .userInitiated) {
-            let collected = await JobRunner.process(jobs: jobs, request: request, strategy: strategy) { done, total, name in
+            let collected = await BatchProcessor.process(jobs: jobs, request: request, strategy: strategy) { done, total, name in
                 await MainActor.run {
                     self.completed = done
                     self.progress = Double(done) / Double(max(total, 1))
@@ -142,103 +142,6 @@ final class JobRunner {
 
     /// Successfully written files, for Show in Finder.
     var outputs: [URL] { results.filter(\.isSuccess).compactMap(\.output) }
-
-    // MARK: - Batch processing (off the main actor)
-
-    private nonisolated struct Job: Sendable {
-        let source: URL
-        let format: OutputFormat
-        let destination: URL?
-    }
-
-    private nonisolated static func process(
-        jobs: [Job],
-        request: CompressionRequest,
-        strategy: CompressionStrategy,
-        progress: @escaping @Sendable (Int, Int, String) async -> Void
-    ) async -> [JobResult] {
-        let total = jobs.count
-
-        // "Match quality across batch": find the quality that lands the largest
-        // (heaviest) image on target, then reuse it for everyone.
-        let overrideQuality: Double?
-        if strategy == .matchQuality, request.sizeTargetEnabled, jobs.count > 1,
-           let heaviest = jobs.max(by: { fileSize($0.source) < fileSize($1.source) }) {
-            overrideQuality = (try? ImageCompressor.compress(source: heaviest.source, request: request))?.qualityUsed
-        } else {
-            overrideQuality = nil
-        }
-
-        let maxConcurrent = max(1, ProcessInfo.processInfo.activeProcessorCount)
-        var collected: [JobResult] = []
-        var index = 0
-
-        await withTaskGroup(of: JobResult.self) { group in
-            func addNext() {
-                guard index < jobs.count, !Task.isCancelled else { return }
-                let job = jobs[index]
-                index += 1
-                group.addTask { processOne(job, request: request, overrideQuality: overrideQuality) }
-            }
-            for _ in 0..<min(maxConcurrent, jobs.count) { addNext() }
-            for await result in group {
-                collected.append(result)
-                await progress(collected.count, total, result.name)
-                addNext()
-            }
-        }
-
-        return collected.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-    }
-
-    private nonisolated static func processOne(_ job: Job, request: CompressionRequest, overrideQuality: Double?) -> JobResult {
-        let fm = FileManager.default
-        var result = JobResult(source: job.source, status: .success)
-        result.originalBytes = fileSize(job.source)
-
-        guard let dest = job.destination else {
-            result.status = .failed("No output location.")
-            return result
-        }
-
-        do {
-            let output = try ImageCompressor.compress(source: job.source, request: request, overrideQuality: overrideQuality)
-            try fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
-
-            let unchangedDimensions = output.finalSize == output.originalSize
-            let wouldGrow = output.data.count >= result.originalBytes && result.originalBytes > 0
-
-            if wouldGrow, unchangedDimensions, sameFormat(job.source, output.format) {
-                // Re-encoding would only bloat it — keep the original bytes.
-                try Data(contentsOf: job.source).write(to: dest, options: .atomic)
-                result.finalBytes = result.originalBytes
-                result.note = "Already optimized — kept original"
-            } else {
-                try output.data.write(to: dest, options: .atomic)
-                result.finalBytes = output.data.count
-                result.note = wouldGrow ? "Larger as \(output.format.displayName)" : output.note
-            }
-            result.output = dest
-            result.originalSize = output.originalSize
-            result.finalSize = output.finalSize
-            result.status = .success
-        } catch {
-            result.status = .failed(error.localizedDescription)
-        }
-        return result
-    }
-
-    private nonisolated static func fileSize(_ url: URL) -> Int {
-        (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
-    }
-
-    private nonisolated static func sameFormat(_ url: URL, _ format: OutputFormat) -> Bool {
-        let ext = url.pathExtension.lowercased()
-        switch format {
-        case .jpeg: return ext == "jpg" || ext == "jpeg"
-        case .heic: return ext == "heic" || ext == "heif"
-        }
-    }
 
     // MARK: - Expansion
 

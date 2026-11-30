@@ -146,9 +146,11 @@ final class SquishSettings {
         chosenFolderPath.isEmpty ? nil : URL(fileURLWithPath: chosenFolderPath, isDirectory: true)
     }
 
-    @ObservationIgnored private let d = UserDefaults.standard
+    @ObservationIgnored private let d: UserDefaults
 
-    init() {
+    /// `defaults` is only replaced by tests, so they don't touch the app's own settings.
+    init(defaults: UserDefaults = .standard) {
+        d = defaults
         DefaultsMigration.run(defaults: d)
         d.register(defaults: [
             "sizeValue": 1.0,
