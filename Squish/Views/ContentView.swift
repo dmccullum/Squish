@@ -43,6 +43,7 @@ struct ContentView: View {
             runner.accept(urls, settings: settings)
             return true
         } isTargeted: { isTargeted = $0 }
+        .pastingImages(into: runner, settings: settings)
     }
 
     // MARK: - Background
