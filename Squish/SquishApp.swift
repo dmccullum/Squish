@@ -104,6 +104,9 @@ struct SquishCommands: Commands {
                 .keyboardShortcut("y")
                 .disabled(selection?.urls.isEmpty ?? true)
             Divider()
+            ShareLink(items: selection?.urls ?? []) { Text("Share…") }
+                .disabled(selection?.urls.isEmpty ?? true)
+            Divider()
             Button("Clear Results") { runner.reset() }
                 .disabled(!runner.hasFinished)
             Button("Stop Squishing") { runner.cancel() }

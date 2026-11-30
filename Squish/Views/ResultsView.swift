@@ -126,6 +126,7 @@ struct ResultsView: View {
             Button("Quick Look") { preview = urls.first }.disabled(urls.isEmpty)
             Divider()
             Button("Copy") { copy(urls) }.disabled(urls.isEmpty)
+            ShareLink(items: urls) { Text("Share…") }.disabled(urls.isEmpty)
         } primaryAction: { ids in
             outputs(for: ids).forEach { NSWorkspace.shared.open($0) }
         }
