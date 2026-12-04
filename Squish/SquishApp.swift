@@ -1,4 +1,5 @@
 import DMKit
+import DMUpdates
 import SwiftUI
 
 @main
@@ -23,6 +24,7 @@ struct SquishApp: App {
             SquishCommands(settings: app.settings, runner: app.runner, editor: app.editor)
             UndoCommands()
             AboutCommands()
+            UpdateCommands()
         }
 
         Settings {

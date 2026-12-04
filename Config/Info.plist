@@ -52,5 +52,17 @@
 			</array>
 		</dict>
 	</array>
+	<key>SUFeedURL</key>
+	<string>https://apps.danielm.cc/squish/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>mDS+2N2Uy9im/721sIJ8aPTsTdQ5QmMxefi8pzZjaT4=</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUScheduledCheckInterval</key>
+	<integer>86400</integer>
+	<key>SUAllowsAutomaticUpdates</key>
+	<true/>
+	<key>SUAutomaticallyUpdate</key>
+	<false/>
 </dict>
 </plist>

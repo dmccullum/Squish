@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		1A0000000000000000000010 /* DMKit in Frameworks */ = {isa = PBXBuildFile; productRef = 1A0000000000000000000012 /* DMKit */; };
+		CD5B1499B6EC96E69F1DA747 /* DMUpdates in Frameworks */ = {isa = PBXBuildFile; productRef = CAEF9CFE72D3AF53E62C6D75 /* DMUpdates */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -43,6 +44,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1A0000000000000000000010 /* DMKit in Frameworks */,
+				CD5B1499B6EC96E69F1DA747 /* DMUpdates in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -111,6 +113,7 @@
 			name = Squish;
 			packageProductDependencies = (
 				1A0000000000000000000012 /* DMKit */,
+				CAEF9CFE72D3AF53E62C6D75 /* DMUpdates */,
 			);
 			productName = Squish;
 			productReference = 1A0000000000000000000006 /* Squish.app */;
@@ -304,7 +307,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.danielmccullum.Squish;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -334,7 +337,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.danielmccullum.Squish;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -382,7 +385,7 @@
 			repositoryURL = "https://github.com/dmccullum/DMKit.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 1.0.0;
+				minimumVersion = 1.1.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -391,6 +394,10 @@
 		1A0000000000000000000012 /* DMKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = DMKit;
+		};
+		CAEF9CFE72D3AF53E62C6D75 /* DMUpdates */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = DMUpdates;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
