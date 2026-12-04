@@ -12,3 +12,6 @@ xcuserdata/
 
 # Claude Code local settings
 .claude/
+
+# Release output
+dist/
